@@ -2,6 +2,7 @@
 session_start();
 require_once dirname(__DIR__) . '/Back/db.php';
 require_once dirname(__DIR__) . '/Back/inc/csrf.php';
+require_once dirname(__DIR__) . '/Back/inc/contrasenas.php';
 $mensaje = '';
 $error = '';
 
@@ -82,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt->close();
 
                         // Paso 4: Hashear contraseña
-                        $contrasena_hash = password_hash($clave, PASSWORD_DEFAULT);
+                        $contrasena_hash = crear_hash_contrasena($clave);
 
                         // Paso 5: Combinar nombre + apellidos
                         $nombre_completo = trim($nombre . ' ' . $apellidos);

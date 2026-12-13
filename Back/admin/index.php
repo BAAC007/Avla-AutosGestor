@@ -3,6 +3,7 @@ session_start();
 require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/../inc/csrf.php';
 require_once __DIR__ . '/../inc/throttle.php';
+require_once __DIR__ . '/../inc/contrasenas.php';
 
 $error = '';
 
@@ -45,8 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['es_admin']      = true;
 
                 // Actualizar hash si el algoritmo por defecto ha cambiado + último acceso
-                $nuevo_hash = password_needs_rehash($admin['contrasena'], PASSWORD_DEFAULT)
-                    ? password_hash($contrasena, PASSWORD_DEFAULT) : $admin['contrasena'];
+                $nuevo_hash = contrasena_necesita_rehash($admin['contrasena'])
+                    ? crear_hash_contrasena($contrasena) : $admin['contrasena'];
                 $upd = $conexion->prepare("UPDATE administrador SET contrasena = ?, ultimo_acceso = NOW() WHERE id = ?");
                 $upd->bind_param("si", $nuevo_hash, $admin['id']);
                 $upd->execute();

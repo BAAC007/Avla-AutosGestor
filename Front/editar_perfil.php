@@ -2,6 +2,7 @@
 session_start();
 require_once dirname(__DIR__) . '/Back/db.php';
 require_once dirname(__DIR__) . '/Back/inc/csrf.php';
+require_once dirname(__DIR__) . '/Back/inc/contrasenas.php';
 
 if (!isset($_SESSION['logueado']) || $_SESSION['logueado'] !== true || !isset($_SESSION['cliente_id'])) {
     header('Location: login.php');
@@ -64,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } else {
                         // Actualizar con nueva contrasena
                         $stmt = $conexion->prepare("UPDATE cliente SET nombre=?, email=?, telefono=?, contrasena=? WHERE id=?");
-                        $nuevo_hash = password_hash($password_nuevo, PASSWORD_DEFAULT);
+                        $nuevo_hash = crear_hash_contrasena($password_nuevo);
                         $stmt->bind_param("ssssi", $nombre, $email, $telefono, $nuevo_hash, $cliente_id);
                         if ($stmt->execute()) {
                             $_SESSION['cliente_nombre'] = $nombre;

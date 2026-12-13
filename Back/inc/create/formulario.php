@@ -50,6 +50,7 @@ $clientes   = $conexion->query("SELECT id, nombre, DNI_NIE FROM cliente ORDER BY
         <div class="controlformulario">
             <label for="vin">VIN (Chasis)</label>
             <input type="text" name="vin" id="vin" maxlength="17" pattern="[A-HJ-NPR-Z0-9]{17}"
+                   autocomplete="off"
                    placeholder="17 caracteres alfanuméricos" required
                    title="El VIN debe tener 17 caracteres sin I, O o Q">
         </div>

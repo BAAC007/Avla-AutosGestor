@@ -21,6 +21,10 @@ body {
   min-height: 100vh;
 }
 
+#vin {
+  text-transform: uppercase;
+}
+
 /* ===== SIDEBAR ===== */
 nav {
   flex: 0 0 220px;
