@@ -1,8 +1,11 @@
 <?php
-session_start();
+require_once dirname(__DIR__) . '/Back/inc/session.php';
+require_once __DIR__ . '/inc/cabeceras.php';
+$cspNonce = aplicar_cabeceras_publicas();
 require_once dirname(__DIR__) . '/Back/db.php';
 require_once dirname(__DIR__) . '/Back/inc/csrf.php';
 require_once dirname(__DIR__) . '/Back/inc/throttle.php';
+require_once dirname(__DIR__) . '/Back/inc/contrasenas.php';
 
 $mensaje = '';
 $error   = '';
@@ -23,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = LOGIN_MSG_BLOQUEO;
     } else {
         $stmt = $conexion->prepare("
-            SELECT id, nombre, contrasena, email, activo
+            SELECT id, nombre, contrasena, email, activo, email_verificado
             FROM cliente
             WHERE usuario = ?
             LIMIT 1
@@ -36,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Se verifica siempre un hash para no delatar qué usuarios existen por el tiempo de respuesta
         $hash_ok = password_verify($contrasena, $cliente['contrasena'] ?? '$2y$10$aSu6ff8WFHxVfn6H9EyJ7.eLtAT0gj8MCA15dT6D08HrtBiEW0XCi');
 
-        if ($cliente && $cliente['activo'] == 1 && $hash_ok) {
+        if ($cliente && $cliente['activo'] == 1 && $cliente['email_verificado'] == 1 && $hash_ok) {
             session_regenerate_id(true);   // evita la fijación de sesión
             $_SESSION['cliente_id']     = $cliente['id'];
             $_SESSION['cliente_nombre'] = $cliente['nombre'];
@@ -47,6 +50,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $upd->bind_param("i", $cliente['id']);
             $upd->execute();
             $upd->close();
+
+            if (contrasena_necesita_rehash($cliente['contrasena'])) {
+                $nuevoHash = crear_hash_contrasena($contrasena);
+                $rehash = $conexion->prepare('UPDATE cliente SET contrasena = ? WHERE id = ?');
+                $rehash->bind_param('si', $nuevoHash, $cliente['id']);
+                $rehash->execute();
+                $rehash->close();
+            }
 
             login_limpiar($conexion, 'cliente', $usuario);
             header('Location: dashboard.php');
@@ -91,6 +102,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button type="submit">Iniciar sesión</button>
             </div>
             <a href="register.php" class="register-link">¿No tienes cuenta? Registrarse</a>
+            <a href="recuperar_contrasena.php" class="register-link">¿Olvidaste tu contraseña?</a>
+            <a href="reenviar_verificacion.php" class="register-link">Reenviar verificación de email</a>
         </form>
     </div>
 </body>

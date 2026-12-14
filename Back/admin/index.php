@@ -1,12 +1,16 @@
 <?php
-session_start();
+require_once __DIR__ . '/../inc/session.php';
+require_once __DIR__ . '/../inc/cabeceras.php';
+aplicar_cabeceras_admin();
 require_once __DIR__ . '/../db.php';
 require_once __DIR__ . '/../inc/csrf.php';
+require_once __DIR__ . '/../inc/auth.php';
 require_once __DIR__ . '/../inc/throttle.php';
+require_once __DIR__ . '/../inc/contrasenas.php';
 
 $error = '';
 
-if (isset($_SESSION['es_admin']) && $_SESSION['es_admin'] === true) {
+if (es_admin()) {
     header("Location: escritorio.php");
     exit;
 }
@@ -26,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = LOGIN_MSG_BLOQUEO;
         } else {
             // Buscar solo por usuario
-            $stmt = $conexion->prepare("SELECT id, usuario, nombre_completo, contrasena, activo, rol FROM administrador WHERE usuario = ? LIMIT 1");
+            $stmt = $conexion->prepare("SELECT id, usuario, nombre_completo, contrasena, activo, rol, cambio_contrasena_pendiente FROM administrador WHERE usuario = ? LIMIT 1");
             $stmt->bind_param("s", $usuario);
             $stmt->execute();
             $admin = $stmt->get_result()->fetch_assoc();
@@ -43,17 +47,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['admin_nombre']  = $admin['nombre_completo'];
                 $_SESSION['admin_rol']     = $admin['rol'];
                 $_SESSION['es_admin']      = true;
+                $_SESSION['cambio_contrasena_pendiente'] = (bool)$admin['cambio_contrasena_pendiente'];
 
                 // Actualizar hash si el algoritmo por defecto ha cambiado + último acceso
-                $nuevo_hash = password_needs_rehash($admin['contrasena'], PASSWORD_DEFAULT)
-                    ? password_hash($contrasena, PASSWORD_DEFAULT) : $admin['contrasena'];
+                $nuevo_hash = contrasena_necesita_rehash($admin['contrasena'])
+                    ? crear_hash_contrasena($contrasena) : $admin['contrasena'];
                 $upd = $conexion->prepare("UPDATE administrador SET contrasena = ?, ultimo_acceso = NOW() WHERE id = ?");
                 $upd->bind_param("si", $nuevo_hash, $admin['id']);
                 $upd->execute();
                 $upd->close();
 
                 login_limpiar($conexion, 'admin', $usuario);
-                header("Location: escritorio.php");
+                header(
+                    $admin['cambio_contrasena_pendiente']
+                        ? 'Location: cambiar_contrasena.php'
+                        : 'Location: escritorio.php'
+                );
                 exit;
             }
 

@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/inc/cabeceras.php';
+aplicar_cabeceras_api();
 header('Content-Type: application/json; charset=utf-8');
 
 $allowed_origins = [
@@ -87,9 +89,19 @@ function verificarToken($token)
     if (!hash_equals($firma_esperada, $firma)) return null;
 
     $datos = json_decode(b64url_decode($payload), true);
-    if (!$datos || !isset($datos['exp']) || $datos['exp'] < time()) return null;
+    if (!$datos || !isset($datos['exp'], $datos['iat']) || $datos['exp'] < time() || $datos['iat'] > time()) return null;
 
     return $datos;
+}
+
+require_once __DIR__ . '/inc/api_rate_limit.php';
+$pdo = getDBConnection();
+if (!$pdo) {
+    sendError('Error de conexión a la base de datos', 500);
+}
+if (!api_peticion_permitida($pdo, $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0')) {
+    header('Retry-After: 60');
+    sendError('Límite de peticiones excedido. Inténtalo más tarde.', 429);
 }
 
 $action = $_GET['action'] ?? $_POST['action'] ?? null;
@@ -106,9 +118,6 @@ switch ($action) {
         break;
 
     case 'get_vehicles':
-        $pdo = getDBConnection();
-        if (!$pdo) sendError('Error de conexión a la base de datos', 500);
-
         try {
             $stmt = $pdo->prepare("
                 SELECT v.id, v.precio, v.anio, v.color, v.kilometraje, v.estado, v.disponibilidad, v.imagen,
@@ -133,9 +142,6 @@ switch ($action) {
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         if (!$id) sendError('ID de vehículo no válido', 400);
 
-        $pdo = getDBConnection();
-        if (!$pdo) sendError('Error de conexión a la base de datos', 500);
-
         try {
             $stmt = $pdo->prepare("
                 SELECT v.id, v.precio, v.anio, v.color, v.kilometraje, v.estado, v.disponibilidad, v.imagen, v.vin,
@@ -158,6 +164,9 @@ switch ($action) {
         break;
 
     case 'admin_login':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            sendError('Método no permitido', 405);
+        }
         $input      = json_decode(file_get_contents('php://input'), true);
         $usuario    = trim($_POST['usuario']    ?? $input['usuario']    ?? '');
         $contrasena = $_POST['contrasena'] ?? $input['contrasena'] ?? '';
@@ -171,20 +180,24 @@ switch ($action) {
             sendError(LOGIN_MSG_BLOQUEO, 429);
         }
 
-        $pdo = getDBConnection();
-        if (!$pdo) sendError('Error de conexión a la base de datos', 500);
-
         try {
-            $stmt = $pdo->prepare("SELECT id, usuario, nombre_completo, contrasena, activo FROM administrador WHERE usuario = ? LIMIT 1");
+            $stmt = $pdo->prepare("SELECT id, usuario, nombre_completo, contrasena, activo, rol, cambio_contrasena_pendiente FROM administrador WHERE usuario = ? LIMIT 1");
             $stmt->execute([$usuario]);
             $admin = $stmt->fetch();
 
-            if ($admin && password_verify($contrasena, $admin['contrasena']) && $admin['activo'] == 1) {
+            if (
+                $admin
+                && password_verify($contrasena, $admin['contrasena'])
+                && $admin['activo'] == 1
+                && $admin['cambio_contrasena_pendiente'] == 0
+            ) {
                 login_limpiar($conexion, 'admin', $usuario); // antes de sendResponse(), que hace exit
                 $token = crearToken([
                     'id'      => $admin['id'],
                     'usuario' => $admin['usuario'],
-                    'exp'     => time() + 3600
+                    'rol'     => $admin['rol'],
+                    'iat'     => time(),
+                    'exp'     => time() + 900
                 ]);
                 sendResponse([
                     'status'  => 'ok',

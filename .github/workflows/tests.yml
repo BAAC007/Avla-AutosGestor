@@ -1,0 +1,55 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: test-root-password
+          MYSQL_DATABASE: AVLA
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1 --protocol=TCP --user=root --password=test-root-password"
+          --health-interval=3s
+          --health-timeout=3s
+          --health-retries=30
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+      - name: Install dependencies and audit
+        run: |
+          composer install --no-interaction --prefer-dist
+          composer validate --strict
+          composer audit
+      - name: Load MySQL schema
+        run: |
+          docker run --rm --interactive --network host \
+            --env MYSQL_PWD=test-root-password \
+            mysql:8.0 mysql --host=127.0.0.1 --user=root AVLA < Back/sql/bbd.sql
+      - name: Build and test
+        run: |
+          docker build --network=host --tag avla-autosgestor:ci .
+          docker run --detach --name avla-autosgestor-ci --network host \
+            --volume "$PWD/Back/tools:/var/www/html/Back/tools:ro" \
+            --env DB_HOST=127.0.0.1 \
+            --env DB_PORT=3306 \
+            --env DB_NAME=AVLA \
+            --env DB_USER=root \
+            --env DB_PASS=test-root-password \
+            --env JWT_SECRET=ci-only-secret \
+            avla-autosgestor:ci
+          trap 'docker rm --force avla-autosgestor-ci' EXIT
+          docker exec avla-autosgestor-ci php /var/www/html/Back/tools/migrar.php
+          docker exec avla-autosgestor-ci php /var/www/html/tests/prepare_security_tests.php
+          docker exec avla-autosgestor-ci php /var/www/html/tests/security_db_test.php
+          TEST_SECURITY_READY=1 TEST_BASE_URL=http://127.0.0.1 bash tests/run.sh

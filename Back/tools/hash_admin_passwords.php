@@ -24,6 +24,7 @@ if (is_readable($envFile)) {
 }
 
 require dirname(__DIR__) . '/db.php';
+require_once dirname(__DIR__) . '/inc/contrasenas.php';
 
 function es_hash(string $s): bool
 {
@@ -50,7 +51,7 @@ if ($usuario === null) {
             echo "  = {$a['usuario']}: ya tiene hash\n";
             continue;
         }
-        $hash = password_hash($a['contrasena'], PASSWORD_DEFAULT);
+        $hash = crear_hash_contrasena($a['contrasena']);
         $stmt = $conexion->prepare("UPDATE administrador SET contrasena = ? WHERE id = ?");
         $stmt->bind_param('si', $hash, $a['id']);
         $stmt->execute();
@@ -76,7 +77,7 @@ if ($p1 !== $p2 || strlen($p1) < 10) {
     fwrite(STDERR, "Las contraseñas no coinciden o son demasiado cortas.\n");
     exit(1);
 }
-$hash = password_hash($p1, PASSWORD_DEFAULT);
+$hash = crear_hash_contrasena($p1);
 $stmt = $conexion->prepare("UPDATE administrador SET contrasena = ? WHERE id = ?");
 $stmt->bind_param('si', $hash, $fila['id']);
 $stmt->execute();

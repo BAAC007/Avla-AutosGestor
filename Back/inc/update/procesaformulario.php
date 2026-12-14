@@ -2,11 +2,12 @@
 // inc/update/procesaformulario.php
 // Se ejecuta incluido desde admin/escritorio.php (accion=actualizar). No es accesible por web.
 require_once dirname(__DIR__) . '/auth.php';
-requerir_admin();
+requerir_rol('gestor');
 
 include_once dirname(__DIR__, 2) . "/db.php";
 require_once dirname(__DIR__) . '/csrf.php';
 require_once dirname(__DIR__) . '/util.php';
+require_once dirname(__DIR__) . '/auditoria.php';
 
 $base_url = '/admin/';
 
@@ -64,6 +65,15 @@ try {
 $conexion->begin_transaction();
 
 try {
+    $stmt = $conexion->prepare('SELECT precio FROM vehiculo WHERE id = ? FOR UPDATE');
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $filaActual = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    if (!$filaActual) {
+        throw new InvalidArgumentException('El vehículo solicitado no existe.');
+    }
+    $precioAnterior = (string)$filaActual['precio'];
 
     // ─── 2.1 UPDATE del vehículo principal ───────────────
     $stmt = $conexion->prepare("
@@ -156,6 +166,15 @@ try {
         $stmt_upd->close();
         $stmt_ins->close();
     }
+
+    $precioNuevo = number_format($precio, 2, '.', '');
+    $detallesPrecio = $precioAnterior !== $precioNuevo
+        ? json_encode(
+            ['precio_anterior' => $precioAnterior, 'precio_nuevo' => $precioNuevo],
+            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        )
+        : null;
+    registrar_actividad('vehiculo_actualizado', 'vehiculo', $id, $detallesPrecio);
 
     // ─── 2.4 Confirmar todo ───────────────────────────────
     $conexion->commit();

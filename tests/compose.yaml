@@ -1,0 +1,32 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: AVLA
+      MYSQL_ROOT_PASSWORD: test-root-password
+    volumes:
+      - ../Back/sql/bbd.sql:/docker-entrypoint-initdb.d/001-bbd.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--protocol=TCP", "--user=root", "--password=test-root-password"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build:
+      context: ..
+      network: host
+    volumes:
+      - ../Back/tools:/var/www/html/Back/tools:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: AVLA
+      DB_USER: root
+      DB_PASS: test-root-password
+      JWT_SECRET: local-tests-only-secret
+    ports:
+      - "127.0.0.1:${TEST_HTTP_PORT:-8088}:80"

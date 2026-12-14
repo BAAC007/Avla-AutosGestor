@@ -1,3 +1,8 @@
+FROM composer:2 AS dependencies
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
 FROM --platform=linux/amd64 php:8.1-apache
 
 RUN docker-php-ext-install mysqli pdo pdo_mysql
@@ -7,6 +12,8 @@ RUN a2enmod rewrite alias
 
 # Endurecimiento de PHP (sesiones, errores, cabeceras)
 COPY docker/php-hardening.ini /usr/local/etc/php/conf.d/zz-hardening.ini
+
+COPY --from=dependencies /app/vendor /var/www/html/vendor
 
 # Copiar el proyecto (ver .dockerignore: no entran .git ni .env)
 COPY . /var/www/html/

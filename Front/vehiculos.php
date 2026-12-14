@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once dirname(__DIR__) . '/Back/inc/session.php';
+require_once __DIR__ . '/inc/cabeceras.php';
+$cspNonce = aplicar_cabeceras_publicas();
 
 if (isset($_GET['leng']) && in_array($_GET['leng'], ['es', 'en'])) {
     $_SESSION['leng'] = $_GET['leng'];
@@ -513,7 +515,7 @@ if ($res) while ($f = $res->fetch_assoc()) $vehiculos[] = $f;
         <p>Diseñado por Bryan Alejandro Avila Castro</p>
     </div>
 
-    <script>
+    <script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>">
         (function() {
             var btn = document.querySelector('.nav-toggle');
             var nav = document.querySelector('.nav-links');

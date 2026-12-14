@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once dirname(__DIR__) . '/Back/inc/session.php';
+require_once __DIR__ . '/inc/cabeceras.php';
+$cspNonce = aplicar_cabeceras_publicas();
 require_once dirname(__DIR__) . '/Back/db.php';
 
 // Verificar que esté logueado
