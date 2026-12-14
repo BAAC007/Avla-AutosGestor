@@ -1,3 +1,8 @@
+-- MySQL dump 10.13  Distrib 8.0.46, for Linux (x86_64)
+--
+-- Host: localhost    Database: AVLA
+-- ------------------------------------------------------
+-- Server version	8.0.46
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -9,6 +14,11 @@
 /*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `accesorio`
+--
+
 DROP TABLE IF EXISTS `accesorio`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -24,11 +34,20 @@ CREATE TABLE `accesorio` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `accesorio`
+--
+
 LOCK TABLES `accesorio` WRITE;
 /*!40000 ALTER TABLE `accesorio` DISABLE KEYS */;
 INSERT INTO `accesorio` VALUES (1,'Alarma con GPS',150.00,50),(2,'Kit de Limpieza Premium',45.50,100),(3,'Cubrematos Personalizados',80.00,30),(4,'Cámara de Marcha Atrás',120.00,25);
 /*!40000 ALTER TABLE `accesorio` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `administrador`
+--
+
 DROP TABLE IF EXISTS `administrador`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -42,6 +61,7 @@ CREATE TABLE `administrador` (
   `rol` varchar(20) NOT NULL DEFAULT 'gestor',
   `empleado_id` int DEFAULT NULL,
   `ultimo_acceso` timestamp NULL DEFAULT NULL,
+  `cambio_contrasena_pendiente` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`),
   UNIQUE KEY `usuario` (`usuario`),
   KEY `fk_admin_empleado` (`empleado_id`),
@@ -50,11 +70,20 @@ CREATE TABLE `administrador` (
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `administrador`
+--
+
 LOCK TABLES `administrador` WRITE;
 /*!40000 ALTER TABLE `administrador` DISABLE KEYS */;
-INSERT INTO `administrador` VALUES (1,'admin','$2y$10$snLfpWX0xXoCI0yEDYlvdO4feMlO28rWhb6jPFqNXtGgK5LWp6FMS','admin@avla.com','Administrador Principal',1,'superadmin',NULL,NULL),(2,'baac','$2y$10$Qi081aDCfFXUgnk/vu2gBebCRLHtX1ZCh6LQzpsx6yyFeQmEDZ712','baac@avla.com','Bryan - Demo',1,'gestor',NULL,NULL);
+INSERT INTO `administrador` VALUES (1,'admin','$2y$10$snLfpWX0xXoCI0yEDYlvdO4feMlO28rWhb6jPFqNXtGgK5LWp6FMS','admin@avla.com','Administrador Principal',1,'superadmin',NULL,NULL,1),(2,'baac','$2y$10$Qi081aDCfFXUgnk/vu2gBebCRLHtX1ZCh6LQzpsx6yyFeQmEDZ712','baac@avla.com','Bryan - Demo',1,'gestor',NULL,NULL,1);
 /*!40000 ALTER TABLE `administrador` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `cliente`
+--
+
 DROP TABLE IF EXISTS `cliente`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -73,6 +102,7 @@ CREATE TABLE `cliente` (
   `activo` tinyint(1) NOT NULL DEFAULT '1',
   `acepta_marketing` tinyint(1) NOT NULL DEFAULT '0',
   `ultimo_acceso` timestamp NULL DEFAULT NULL,
+  `email_verificado` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `DNI_NIE` (`DNI_NIE`),
   UNIQUE KEY `email` (`email`),
@@ -82,11 +112,20 @@ CREATE TABLE `cliente` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `cliente`
+--
+
 LOCK TABLES `cliente` WRITE;
 /*!40000 ALTER TABLE `cliente` DISABLE KEYS */;
-INSERT INTO `cliente` VALUES (1,'Juan Pérez','$2y$10$BXo.epwG0VldsPjHOZSNQeVXECVXFcmzPIJtVSmWWbTtkrvwTialW','jperez','12345678A','juan.perez@email.com','600111222','2026-03-10 09:57:40',NULL,NULL,NULL,1,0,NULL),(2,'María García','$2y$10$P9YWN7k92e0fCFlGiBhx1.n8scWzAb15oUXImMp22SE0iX2guPjd.','mgarcia','87654321B','maria.garcia@email.com','600333444','2026-03-10 09:57:40',NULL,NULL,NULL,1,0,NULL),(3,'Carlos López','$2y$10$9jJnvJeD5As.OITofpe9luQkgucH/rqyK6VWU4JocSrJDr5K83kPm','clopez','11223344C','carlos.lopez@email.com','600555666','2026-03-10 09:57:40',NULL,NULL,NULL,1,0,NULL),(4,'bryan avila castro','$2y$10$7z1Q4P85gQabwA98heCcDeY1HvzCGs20txY.94PSupubtQLQD5z3m','baac','Z4569834D','infor@baac.com','623257946','2026-03-12 09:46:00',NULL,NULL,NULL,1,0,NULL);
+INSERT INTO `cliente` VALUES (1,'Juan Pérez','$2y$10$BXo.epwG0VldsPjHOZSNQeVXECVXFcmzPIJtVSmWWbTtkrvwTialW','jperez','12345678A','juan.perez@email.com','600111222','2026-03-10 09:57:40',NULL,NULL,NULL,1,0,NULL,1),(2,'María García','$2y$10$P9YWN7k92e0fCFlGiBhx1.n8scWzAb15oUXImMp22SE0iX2guPjd.','mgarcia','87654321B','maria.garcia@email.com','600333444','2026-03-10 09:57:40',NULL,NULL,NULL,1,0,NULL,1),(3,'Carlos López','$2y$10$9jJnvJeD5As.OITofpe9luQkgucH/rqyK6VWU4JocSrJDr5K83kPm','clopez','11223344C','carlos.lopez@email.com','600555666','2026-03-10 09:57:40',NULL,NULL,NULL,1,0,NULL,1),(4,'bryan avila castro','$2y$10$7z1Q4P85gQabwA98heCcDeY1HvzCGs20txY.94PSupubtQLQD5z3m','baac','Z4569834D','infor@baac.com','623257946','2026-03-12 09:46:00',NULL,NULL,NULL,1,0,NULL,1);
 /*!40000 ALTER TABLE `cliente` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `compra`
+--
+
 DROP TABLE IF EXISTS `compra`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -107,11 +146,20 @@ CREATE TABLE `compra` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `compra`
+--
+
 LOCK TABLES `compra` WRITE;
 /*!40000 ALTER TABLE `compra` DISABLE KEYS */;
 INSERT INTO `compra` VALUES (1,1,1,'2023-09-25',20000.00,'FAC-2023-001'),(2,2,2,'2023-10-01',28000.00,'FAC-2023-002'),(3,3,1,'2023-10-20',38000.00,'FAC-2023-003');
 /*!40000 ALTER TABLE `compra` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `contacto`
+--
+
 DROP TABLE IF EXISTS `contacto`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -140,10 +188,19 @@ CREATE TABLE `contacto` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `contacto`
+--
+
 LOCK TABLES `contacto` WRITE;
 /*!40000 ALTER TABLE `contacto` DISABLE KEYS */;
 /*!40000 ALTER TABLE `contacto` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `empleado`
+--
+
 DROP TABLE IF EXISTS `empleado`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -161,10 +218,19 @@ CREATE TABLE `empleado` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `empleado`
+--
+
 LOCK TABLES `empleado` WRITE;
 /*!40000 ALTER TABLE `empleado` DISABLE KEYS */;
 /*!40000 ALTER TABLE `empleado` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `favorito`
+--
+
 DROP TABLE IF EXISTS `favorito`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -179,10 +245,19 @@ CREATE TABLE `favorito` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `favorito`
+--
+
 LOCK TABLES `favorito` WRITE;
 /*!40000 ALTER TABLE `favorito` DISABLE KEYS */;
 /*!40000 ALTER TABLE `favorito` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `financiacion`
+--
+
 DROP TABLE IF EXISTS `financiacion`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -205,11 +280,20 @@ CREATE TABLE `financiacion` (
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `financiacion`
+--
+
 LOCK TABLES `financiacion` WRITE;
 /*!40000 ALTER TABLE `financiacion` DISABLE KEYS */;
 INSERT INTO `financiacion` VALUES (1,1,'Banco Santander',20000.00,48,4.50,'2023-10-09','aprobada');
 /*!40000 ALTER TABLE `financiacion` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `intento_login`
+--
+
 DROP TABLE IF EXISTS `intento_login`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -226,10 +310,44 @@ CREATE TABLE `intento_login` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `intento_login`
+--
+
 LOCK TABLES `intento_login` WRITE;
 /*!40000 ALTER TABLE `intento_login` DISABLE KEYS */;
 /*!40000 ALTER TABLE `intento_login` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `limite_api`
+--
+
+DROP TABLE IF EXISTS `limite_api`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `limite_api` (
+  `ip_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `ventana_inicio` datetime NOT NULL,
+  `peticiones` smallint unsigned NOT NULL,
+  PRIMARY KEY (`ip_hash`),
+  KEY `idx_limite_api_ventana` (`ventana_inicio`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `limite_api`
+--
+
+LOCK TABLES `limite_api` WRITE;
+/*!40000 ALTER TABLE `limite_api` DISABLE KEYS */;
+/*!40000 ALTER TABLE `limite_api` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `mantenimiento`
+--
+
 DROP TABLE IF EXISTS `mantenimiento`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -254,10 +372,19 @@ CREATE TABLE `mantenimiento` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `mantenimiento`
+--
+
 LOCK TABLES `mantenimiento` WRITE;
 /*!40000 ALTER TABLE `mantenimiento` DISABLE KEYS */;
 /*!40000 ALTER TABLE `mantenimiento` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `marca`
+--
+
 DROP TABLE IF EXISTS `marca`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -270,11 +397,20 @@ CREATE TABLE `marca` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `marca`
+--
+
 LOCK TABLES `marca` WRITE;
 /*!40000 ALTER TABLE `marca` DISABLE KEYS */;
 INSERT INTO `marca` VALUES (1,'Toyota','Japón'),(2,'Ford','Estados Unidos'),(3,'BMW','Alemania'),(4,'Renault','Francia');
 /*!40000 ALTER TABLE `marca` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `modelo`
+--
+
 DROP TABLE IF EXISTS `modelo`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -291,11 +427,20 @@ CREATE TABLE `modelo` (
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `modelo`
+--
+
 LOCK TABLES `modelo` WRITE;
 /*!40000 ALTER TABLE `modelo` DISABLE KEYS */;
 INSERT INTO `modelo` VALUES (1,1,'Corolla','sedan'),(2,1,'RAV4','SUV'),(3,2,'F-150','pickup'),(4,3,'Serie 3','berlina'),(5,4,'Clio','ranchera');
 /*!40000 ALTER TABLE `modelo` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `pago`
+--
+
 DROP TABLE IF EXISTS `pago`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -315,11 +460,20 @@ CREATE TABLE `pago` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `pago`
+--
+
 LOCK TABLES `pago` WRITE;
 /*!40000 ALTER TABLE `pago` DISABLE KEYS */;
 INSERT INTO `pago` VALUES (1,1,5000.00,'2023-10-10','Transferencia','REF-001-Entrada'),(2,2,35000.00,'2023-10-15','Transferencia','REF-002-Total'),(3,3,1000.00,'2023-11-05','Tarjeta','REF-003-Reserva');
 /*!40000 ALTER TABLE `pago` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `proveedor`
+--
+
 DROP TABLE IF EXISTS `proveedor`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -335,11 +489,20 @@ CREATE TABLE `proveedor` (
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `proveedor`
+--
+
 LOCK TABLES `proveedor` WRITE;
 /*!40000 ALTER TABLE `proveedor` DISABLE KEYS */;
 INSERT INTO `proveedor` VALUES (1,'Importaciones Globales SL','Ana Torres','910000001','contacto@importglobales.com','Polígono Industrial Norte, Calle A'),(2,'Motor Directo SA','Luis Ruiz','930000002','ventas@motordirecto.com','Carretera Nacional II, Km 20');
 /*!40000 ALTER TABLE `proveedor` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `prueba_manejo`
+--
+
 DROP TABLE IF EXISTS `prueba_manejo`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -366,11 +529,53 @@ CREATE TABLE `prueba_manejo` (
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `prueba_manejo`
+--
+
 LOCK TABLES `prueba_manejo` WRITE;
 /*!40000 ALTER TABLE `prueba_manejo` DISABLE KEYS */;
 INSERT INTO `prueba_manejo` (`id`, `vehiculo_id`, `cliente_id`, `fecha`, `hora`, `observaciones`, `estado`, `empleado_id`) VALUES (1,5,1,'2024-01-10','10:30:00','Cliente interesado, revisar financiación','realizada',NULL),(2,4,2,'2024-01-12','16:00:00','Prueba satisfactoria, espera aprobación de crédito','realizada',NULL),(3,2,3,'2024-01-14','11:15:00','Cliente prefiere color blanco, no disponible','realizada',NULL),(6,5,4,'2026-03-18','15:00:00','','realizada',NULL);
 /*!40000 ALTER TABLE `prueba_manejo` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `registro_actividad`
+--
+
+DROP TABLE IF EXISTS `registro_actividad`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `registro_actividad` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `administrador_id` int DEFAULT NULL,
+  `accion` varchar(60) NOT NULL,
+  `entidad` varchar(60) NOT NULL,
+  `entidad_id` bigint DEFAULT NULL,
+  `fecha` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ip` varchar(45) DEFAULT NULL,
+  `detalles` text,
+  PRIMARY KEY (`id`),
+  KEY `idx_actividad_fecha` (`fecha`),
+  KEY `idx_actividad_admin_fecha` (`administrador_id`,`fecha`),
+  KEY `idx_actividad_entidad` (`entidad`,`entidad_id`),
+  CONSTRAINT `fk_actividad_administrador` FOREIGN KEY (`administrador_id`) REFERENCES `administrador` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `registro_actividad`
+--
+
+LOCK TABLES `registro_actividad` WRITE;
+/*!40000 ALTER TABLE `registro_actividad` DISABLE KEYS */;
+/*!40000 ALTER TABLE `registro_actividad` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `reserva`
+--
+
 DROP TABLE IF EXISTS `reserva`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -395,10 +600,19 @@ CREATE TABLE `reserva` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `reserva`
+--
+
 LOCK TABLES `reserva` WRITE;
 /*!40000 ALTER TABLE `reserva` DISABLE KEYS */;
 /*!40000 ALTER TABLE `reserva` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `schema_version`
+--
+
 DROP TABLE IF EXISTS `schema_version`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -409,11 +623,45 @@ CREATE TABLE `schema_version` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `schema_version`
+--
+
 LOCK TABLES `schema_version` WRITE;
 /*!40000 ALTER TABLE `schema_version` DISABLE KEYS */;
-INSERT INTO `schema_version` VALUES ('2.0.0','2026-11-09 08:53:45');
+INSERT INTO `schema_version` VALUES ('2.0.0','2026-11-09 08:53:45'),('2.1.0','2026-12-13 20:34:25');
 /*!40000 ALTER TABLE `schema_version` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `sesion`
+--
+
+DROP TABLE IF EXISTS `sesion`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sesion` (
+  `id` varchar(128) NOT NULL,
+  `datos` mediumblob NOT NULL,
+  `actualizado` int unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_sesion_actualizado` (`actualizado`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `sesion`
+--
+
+LOCK TABLES `sesion` WRITE;
+/*!40000 ALTER TABLE `sesion` DISABLE KEYS */;
+/*!40000 ALTER TABLE `sesion` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `tasacion`
+--
+
 DROP TABLE IF EXISTS `tasacion`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -444,10 +692,51 @@ CREATE TABLE `tasacion` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `tasacion`
+--
+
 LOCK TABLES `tasacion` WRITE;
 /*!40000 ALTER TABLE `tasacion` DISABLE KEYS */;
 /*!40000 ALTER TABLE `tasacion` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `token_cliente`
+--
+
+DROP TABLE IF EXISTS `token_cliente`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `token_cliente` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `cliente_id` int NOT NULL,
+  `tipo` varchar(30) NOT NULL,
+  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `creado_en` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `expira_en` datetime NOT NULL,
+  `usado_en` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_token_cliente_hash` (`token_hash`),
+  KEY `idx_token_cliente_tipo` (`cliente_id`,`tipo`,`expira_en`),
+  CONSTRAINT `fk_token_cliente_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `cliente` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `chk_token_cliente_tipo` CHECK ((`tipo` in (_utf8mb4'verificacion_email',_utf8mb4'recuperacion_contrasena')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `token_cliente`
+--
+
+LOCK TABLES `token_cliente` WRITE;
+/*!40000 ALTER TABLE `token_cliente` DISABLE KEYS */;
+/*!40000 ALTER TABLE `token_cliente` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Temporary view structure for view `v_vehiculo_catalogo`
+--
+
 DROP TABLE IF EXISTS `v_vehiculo_catalogo`;
 /*!50001 DROP VIEW IF EXISTS `v_vehiculo_catalogo`*/;
 SET @saved_cs_client     = @@character_set_client;
@@ -479,6 +768,11 @@ SET @saved_cs_client     = @@character_set_client;
  1 AS `fecha_ingreso`,
  1 AS `imagen`*/;
 SET character_set_client = @saved_cs_client;
+
+--
+-- Temporary view structure for view `v_venta_resumen`
+--
+
 DROP TABLE IF EXISTS `v_venta_resumen`;
 /*!50001 DROP VIEW IF EXISTS `v_venta_resumen`*/;
 SET @saved_cs_client     = @@character_set_client;
@@ -494,6 +788,11 @@ SET @saved_cs_client     = @@character_set_client;
  1 AS `total_pagado`,
  1 AS `pendiente_pago`*/;
 SET character_set_client = @saved_cs_client;
+
+--
+-- Table structure for table `vehiculo`
+--
+
 DROP TABLE IF EXISTS `vehiculo`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -541,11 +840,20 @@ CREATE TABLE `vehiculo` (
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `vehiculo`
+--
+
 LOCK TABLES `vehiculo` WRITE;
 /*!40000 ALTER TABLE `vehiculo` DISABLE KEYS */;
 INSERT INTO `vehiculo` VALUES (1,1,1,2023,'1HGBH41JXMN109186','Blanco',25000.00,'nuevo',0,'2023-10-01','imagenes/vehiculos/toyota_corolla.jpg',NULL,'híbrido','automático',140,5,5,'ECO',0,36,'Berlina compacta híbrida, 0 km, lista para entrega.','vendido',0),(2,1,2,2022,'2HGBH41JXMN109187','Negro',35000.00,'usado',15000,'2023-10-05','imagenes/vehiculos/toyota_rav4.jpg','1234KLM','híbrido','automático',218,5,5,'ECO',1,12,'SUV híbrido de un solo propietario con revisiones al día.','vendido',0),(3,2,3,2023,'3HGBH41JXMN109188','Rojo',45000.00,'nuevo',0,'2023-11-01','imagenes/vehiculos/ford_f150.jpg',NULL,'gasolina','automático',400,4,5,'C',0,24,'Pickup de gran tamaño, 0 km.','reservado',0),(4,3,4,2021,'4HGBH41JXMN109189','Azul',40000.00,'usado',30000,'2023-11-10','imagenes/vehiculos/bmw_serie3.jpg','5678NPR','diésel','automático',190,4,5,'C',1,12,'Berlina premium con historial de mantenimiento completo.','disponible',0),(5,4,5,2024,'5HGBH41JXMN109190','Gris',18000.00,'nuevo',0,'2024-01-15','imagenes/vehiculos/renault_clio.jpg',NULL,'gasolina','manual',91,5,5,'C',0,24,'Utilitario urbano, 0 km, bajo consumo.','disponible',0);
 /*!40000 ALTER TABLE `vehiculo` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `vehiculo_accesorio`
+--
+
 DROP TABLE IF EXISTS `vehiculo_accesorio`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -564,11 +872,20 @@ CREATE TABLE `vehiculo_accesorio` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `vehiculo_accesorio`
+--
+
 LOCK TABLES `vehiculo_accesorio` WRITE;
 /*!40000 ALTER TABLE `vehiculo_accesorio` DISABLE KEYS */;
 INSERT INTO `vehiculo_accesorio` VALUES (1,1,1,50.00),(2,1,3,20.00),(3,4,4,60.00);
 /*!40000 ALTER TABLE `vehiculo_accesorio` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `vehiculo_imagen`
+--
+
 DROP TABLE IF EXISTS `vehiculo_imagen`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -584,11 +901,20 @@ CREATE TABLE `vehiculo_imagen` (
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `vehiculo_imagen`
+--
+
 LOCK TABLES `vehiculo_imagen` WRITE;
 /*!40000 ALTER TABLE `vehiculo_imagen` DISABLE KEYS */;
 INSERT INTO `vehiculo_imagen` VALUES (1,1,'imagenes/vehiculos/toyota_corolla.jpg',0,1),(2,2,'imagenes/vehiculos/toyota_rav4.jpg',0,1),(3,3,'imagenes/vehiculos/ford_f150.jpg',0,1),(4,4,'imagenes/vehiculos/bmw_serie3.jpg',0,1),(5,5,'imagenes/vehiculos/renault_clio.jpg',0,1);
 /*!40000 ALTER TABLE `vehiculo_imagen` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `venta`
+--
+
 DROP TABLE IF EXISTS `venta`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -623,11 +949,20 @@ CREATE TABLE `venta` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `venta`
+--
+
 LOCK TABLES `venta` WRITE;
 /*!40000 ALTER TABLE `venta` DISABLE KEYS */;
 INSERT INTO `venta` VALUES (1,1,1,'2023-10-10',25000.00,'Financiación','completada',NULL,0.00,21.00,'F-2023-0001',NULL,'2026-11-09 08:53:45'),(2,2,2,'2023-10-15',35000.00,'Transferencia','completada',NULL,0.00,21.00,'F-2023-0002',NULL,'2026-11-09 08:53:45'),(3,3,3,'2023-11-05',45000.00,'Efectivo','pendiente',NULL,0.00,21.00,NULL,NULL,'2026-11-09 08:53:45');
 /*!40000 ALTER TABLE `venta` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `venta_accesorio`
+--
+
 DROP TABLE IF EXISTS `venta_accesorio`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -645,10 +980,19 @@ CREATE TABLE `venta_accesorio` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Dumping data for table `venta_accesorio`
+--
+
 LOCK TABLES `venta_accesorio` WRITE;
 /*!40000 ALTER TABLE `venta_accesorio` DISABLE KEYS */;
 /*!40000 ALTER TABLE `venta_accesorio` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Final view structure for view `v_vehiculo_catalogo`
+--
+
 /*!50001 DROP VIEW IF EXISTS `v_vehiculo_catalogo`*/;
 /*!50001 SET @saved_cs_client          = @@character_set_client */;
 /*!50001 SET @saved_cs_results         = @@character_set_results */;
@@ -657,11 +1001,16 @@ UNLOCK TABLES;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 SQL SECURITY INVOKER */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
 /*!50001 VIEW `v_vehiculo_catalogo` AS select `v`.`id` AS `id`,`v`.`marca_id` AS `marca_id`,`v`.`modelo_id` AS `modelo_id`,`m`.`nombre` AS `marca`,`mo`.`nombre` AS `modelo`,`mo`.`tipo` AS `tipo`,`v`.`anio` AS `anio`,`v`.`color` AS `color`,`v`.`precio` AS `precio`,`v`.`estado` AS `estado`,`v`.`disponibilidad` AS `disponibilidad`,`v`.`kilometraje` AS `kilometraje`,`v`.`combustible` AS `combustible`,`v`.`transmision` AS `transmision`,`v`.`potencia_cv` AS `potencia_cv`,`v`.`puertas` AS `puertas`,`v`.`plazas` AS `plazas`,`v`.`etiqueta_dgt` AS `etiqueta_dgt`,`v`.`matricula` AS `matricula`,`v`.`propietarios_anteriores` AS `propietarios_anteriores`,`v`.`garantia_meses` AS `garantia_meses`,`v`.`descripcion` AS `descripcion`,`v`.`destacado` AS `destacado`,`v`.`fecha_ingreso` AS `fecha_ingreso`,`v`.`imagen` AS `imagen` from ((`vehiculo` `v` join `marca` `m` on((`m`.`id` = `v`.`marca_id`))) join `modelo` `mo` on((`mo`.`id` = `v`.`modelo_id`))) where (`v`.`disponibilidad` <> 'vendido') */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
+
+--
+-- Final view structure for view `v_venta_resumen`
+--
+
 /*!50001 DROP VIEW IF EXISTS `v_venta_resumen`*/;
 /*!50001 SET @saved_cs_client          = @@character_set_client */;
 /*!50001 SET @saved_cs_results         = @@character_set_results */;
@@ -670,7 +1019,7 @@ UNLOCK TABLES;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 SQL SECURITY INVOKER */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
 /*!50001 VIEW `v_venta_resumen` AS select `s`.`id` AS `venta_id`,`s`.`cliente_id` AS `cliente_id`,`s`.`vehiculo_id` AS `vehiculo_id`,`s`.`vendedor_id` AS `vendedor_id`,`s`.`fecha` AS `fecha`,`s`.`estado` AS `estado`,`s`.`precio_final` AS `precio_final`,coalesce(sum(`p`.`monto`),0) AS `total_pagado`,(`s`.`precio_final` - coalesce(sum(`p`.`monto`),0)) AS `pendiente_pago` from (`venta` `s` left join `pago` `p` on((`p`.`venta_id` = `s`.`id`))) group by `s`.`id` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -685,3 +1034,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
+-- Dump completed on 2026-12-13 20:34:54

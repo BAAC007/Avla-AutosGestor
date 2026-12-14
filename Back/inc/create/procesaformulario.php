@@ -2,11 +2,12 @@
 // inc/create/procesaformulario.php
 // Se ejecuta incluido desde admin/escritorio.php (accion=crear). No es accesible por web.
 require_once dirname(__DIR__) . '/auth.php';
-requerir_admin();
+requerir_rol('gestor');
 
 include_once dirname(__DIR__, 2) . "/db.php";
 require_once dirname(__DIR__) . '/csrf.php';
 require_once dirname(__DIR__) . '/util.php';
+require_once dirname(__DIR__) . '/auditoria.php';
 
 $base_url = '/admin/';
 
@@ -123,6 +124,7 @@ try {
     }
 
     // ─── 2.4 Todo OK ─────────────────────────────────────
+    registrar_actividad('vehiculo_creado', 'vehiculo', (int)$vehiculo_id);
     $conexion->commit();
     header("Location: " . $base_url . "escritorio.php?msg=vehiculo_creado");
     exit;

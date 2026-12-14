@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once dirname(__DIR__) . '/Back/inc/session.php';
+require_once __DIR__ . '/inc/cabeceras.php';
+$cspNonce = aplicar_cabeceras_publicas();
 require_once dirname(__DIR__) . '/Back/db.php';
 
 if (!isset($conexion) || !$conexion) {
@@ -423,7 +425,7 @@ $stmt2->close();
     <p>Diseñado por Bryan Alejandro Avila Castro</p>
 </div>
 
-<script>
+<script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>">
     (function() {
         var btn = document.querySelector('.nav-toggle');
         var nav = document.querySelector('.nav-links');

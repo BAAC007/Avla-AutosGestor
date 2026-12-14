@@ -1,8 +1,11 @@
 <?php
-session_start();
+require_once dirname(__DIR__) . '/Back/inc/session.php';
+require_once __DIR__ . '/inc/cabeceras.php';
+$cspNonce = aplicar_cabeceras_publicas();
 require_once dirname(__DIR__) . '/Back/db.php';
 require_once dirname(__DIR__) . '/Back/inc/csrf.php';
 require_once dirname(__DIR__) . '/Back/inc/contrasenas.php';
+require_once dirname(__DIR__) . '/Back/inc/validaciones.php';
 
 if (!isset($_SESSION['logueado']) || $_SESSION['logueado'] !== true || !isset($_SESSION['cliente_id'])) {
     header('Location: login.php');
@@ -20,7 +23,7 @@ $error = '';
 // Procesar formulario
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nombre    = trim($_POST['nombre'] ?? '');
-    $email     = trim($_POST['email'] ?? '');
+    $email     = strtolower(trim($_POST['email'] ?? ''));
     $telefono  = trim($_POST['telefono'] ?? '');
     $password_actual  = $_POST['password_actual'] ?? '';
     $password_nuevo   = $_POST['password_nuevo'] ?? '';
@@ -33,6 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Nombre, email y telefono son obligatorios.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = "El formato del email no es valido.";
+    } elseif (!telefono_valido($telefono)) {
+        $error = "El formato del teléfono no es válido.";
     } else {
         // Verificar que el email no este en uso por otro cliente
         $stmt = $conexion->prepare("SELECT id FROM cliente WHERE email = ? AND id != ?");
@@ -50,8 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = "Debes introducir tu contrasena actual para cambiarla.";
                 } elseif ($password_nuevo !== $password_repetir) {
                     $error = "La nueva contrasena no coincide con la confirmacion.";
-                } elseif (strlen($password_nuevo) < 8) {
-                    $error = "La nueva contrasena debe tener al menos 8 caracteres.";
+                } elseif (!contrasena_es_segura($password_nuevo)) {
+                    $error = "La nueva contraseña debe tener al menos 8 caracteres y no ser común.";
                 } else {
                     // Verificar contrasena actual
                     $stmt = $conexion->prepare("SELECT contrasena FROM cliente WHERE id = ?");

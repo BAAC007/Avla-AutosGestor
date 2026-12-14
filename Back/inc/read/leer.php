@@ -1,7 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once dirname(__DIR__) . '/session.php';
 ?>
 
 <div class="table-wrapper">
@@ -40,15 +38,20 @@ if (session_status() === PHP_SESSION_NONE) {
           echo "<td>" . number_format($fila['precio'], 2, ',', '.') . " €</td>";
           echo "<td>" . htmlspecialchars($fila['estado']) . " · " . htmlspecialchars($fila['disponibilidad']) . "</td>";
           $csrf = csrf_campo_html();
-          echo "<td>
-        <a href='?accion=editar&id=" . $fila['id'] . "' class='editar' title='Editar'>✏</a>
-        <form method='POST' class='form-eliminar' action='/admin/escritorio.php' style='display:inline'
+          $accionesEdicion = admin_tiene_rol('gestor')
+              ? "<a href='?accion=editar&id=" . $fila['id'] . "' class='editar' title='Editar'>✏</a>"
+              : '';
+          $accionBorrado = admin_tiene_rol('superadmin')
+              ? "<form method='POST' class='form-eliminar' action='/admin/escritorio.php' style='display:inline'
               data-confirm='¿Seguro que quieres eliminar este vehículo?'>
-            {$csrf}
-            <input type='hidden' name='accion' value='eliminar'>
-            <input type='hidden' name='id' value='" . $fila['id'] . "'>
-            <button type='submit' class='eliminar'>✖</button>
-        </form>
+                  {$csrf}
+                  <input type='hidden' name='accion' value='eliminar'>
+                  <input type='hidden' name='id' value='" . $fila['id'] . "'>
+                  <button type='submit' class='eliminar'>✖</button>
+              </form>"
+              : '';
+          echo "<td>
+        {$accionesEdicion}{$accionBorrado}
       </td>";
           echo "</tr>";
         }

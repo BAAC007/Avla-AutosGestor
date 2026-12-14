@@ -1,11 +1,7 @@
 <?php
-session_start();
-
-// Cabeceras de seguridad
-header("X-Frame-Options: DENY");
-header("X-Content-Type-Options: nosniff");
-header("Referrer-Policy: strict-origin-when-cross-origin");
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:");
+require_once dirname(__DIR__) . '/Back/inc/session.php';
+require_once __DIR__ . '/inc/cabeceras.php';
+$cspNonce = aplicar_cabeceras_publicas();
 
 // Cambio de idioma
 if (isset($_GET['leng']) && in_array($_GET['leng'], ['es', 'en'])) {
@@ -439,7 +435,7 @@ if ($logueado && $cliente_id) {
         }
     </style>
 
-    <script>
+    <script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>">
         (function() {
             var contenedor = document.querySelector('.Bryancarrusel');
             if (!contenedor) return;
@@ -506,7 +502,7 @@ if ($logueado && $cliente_id) {
             });
         });
     </script>
-    <script>
+    <script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>">
         (function() {
             var btn = document.querySelector(
                 '.nav-toggle');

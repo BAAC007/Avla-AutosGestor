@@ -1,9 +1,10 @@
 <?php
 // inc/delete/eliminar.php (se ejecuta incluido desde admin/escritorio.php)
 require_once dirname(__DIR__) . '/auth.php';
-requerir_admin();
+requerir_rol('superadmin');
 
 include_once dirname(__DIR__, 2) . "/db.php";
+require_once dirname(__DIR__) . '/auditoria.php';
 
 // Define la ruta base ABSOLUTA desde el DocumentRoot
 $base_url = '/admin/';
@@ -63,13 +64,28 @@ foreach ($tablas_relacionadas as $tabla => $columna) {
 }
 
 // Eliminar vehículo
+$conexion->begin_transaction();
 $sql = "DELETE FROM vehiculo WHERE id = ?";
 $stmt = $conexion->prepare($sql);
 $stmt->bind_param("i", $id);
 
 if ($stmt->execute()) {
-    header("Location: " . $base_url . "escritorio.php?msg=vehiculo_eliminado");
+    if ($stmt->affected_rows !== 1) {
+        $conexion->rollback();
+        header("Location: " . $base_url . "escritorio.php?error=id_invalido");
+    } else {
+        try {
+            registrar_actividad('vehiculo_eliminado', 'vehiculo', $id);
+            $conexion->commit();
+            header("Location: " . $base_url . "escritorio.php?msg=vehiculo_eliminado");
+        } catch (Throwable $e) {
+            $conexion->rollback();
+            error_log('Auditoría de eliminación de vehículo: ' . $e->getMessage());
+            header("Location: " . $base_url . "escritorio.php?error=eliminacion_fallida");
+        }
+    }
 } else {
+    $conexion->rollback();
     header("Location: " . $base_url . "escritorio.php?error=eliminacion_fallida");
 }
 

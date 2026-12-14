@@ -2,13 +2,9 @@
 //error_reporting(E_ALL);
 //ini_set('display_errors', 1);
 
-session_start();
-
-// Cabeceras de seguridad
-header("X-Frame-Options: DENY");
-header("X-Content-Type-Options: nosniff");
-header("Referrer-Policy: strict-origin-when-cross-origin");
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'");
+require_once __DIR__ . '/../inc/session.php';
+require_once __DIR__ . '/../inc/cabeceras.php';
+aplicar_cabeceras_admin();
 
 require_once dirname(__DIR__) . '/inc/csrf.php';
 require_once dirname(__DIR__) . '/inc/auth.php';
@@ -23,9 +19,17 @@ if (isset($_POST['accion'])) {
         'actualizar' => '/inc/update/procesaformulario.php',
     ];
     if (isset($acciones_post[$_POST['accion']])) {
+        if ($_POST['accion'] === 'eliminar') {
+            requerir_rol('superadmin');
+        } else {
+            requerir_rol('gestor');
+        }
         include dirname(__DIR__) . $acciones_post[$_POST['accion']];
         exit;
     }
+}
+if (in_array($_GET['accion'] ?? '', ['nuevo', 'editar'], true)) {
+    requerir_rol('gestor');
 }
 ?>
 <!doctype html>
@@ -42,7 +46,14 @@ if (isset($_POST['accion'])) {
     <nav>
         <h2>Avla Autosgestor</h2>
         <a href="escritorio.php" class="nav-link">Vehículos</a>
-        <a href="escritorio.php?accion=nuevo" class="nav-link">Nuevo vehículo</a>
+        <?php if (admin_tiene_rol('gestor')): ?>
+            <a href="escritorio.php?accion=nuevo" class="nav-link">Nuevo vehículo</a>
+        <?php endif; ?>
+        <a href="cambiar_contrasena.php" class="nav-link">Cambiar contraseña</a>
+        <?php if (admin_tiene_rol('superadmin')): ?>
+            <a href="administradores.php" class="nav-link">Administradores</a>
+            <a href="actividad.php" class="nav-link">Auditoría</a>
+        <?php endif; ?>
         <div class="nav-spacer"></div>
         <a href="/" class="nav-link nav-link-secondary">Ver sitio (Frontend)</a>
         <a href="logout.php" class="nav-link nav-link-danger">Salir de admin</a>

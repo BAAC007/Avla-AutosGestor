@@ -6,11 +6,13 @@ cd "$ROOT_DIR"
 
 while IFS= read -r -d '' archivo; do
     php -l "$archivo"
-done < <(find . -type f -name '*.php' -not -path './.git/*' -print0)
+done < <(find . -type f -name '*.php' -not -path './.git/*' -not -path './vendor/*' -print0)
 
 php tests/password_hash_test.php
+php tests/validaciones_test.php
 
 BASE_URL="${TEST_BASE_URL:-}"
+SECURITY_TESTS="${TEST_SECURITY_READY:-0}"
 PROJECT_NAME=""
 if [[ -z "$BASE_URL" ]]; then
     command -v docker >/dev/null 2>&1 || {
@@ -18,13 +20,18 @@ if [[ -z "$BASE_URL" ]]; then
         exit 1
     }
     PROJECT_NAME="avla-tests-$$"
+    TEST_HTTP_PORT="${TEST_HTTP_PORT:-$((18000 + $$ % 40000))}"
+    export TEST_HTTP_PORT
     cleanup() {
         docker compose -p "$PROJECT_NAME" -f tests/compose.yaml down --volumes --remove-orphans
     }
     trap cleanup EXIT
     docker compose -p "$PROJECT_NAME" -f tests/compose.yaml up --build --wait -d
-    BASE_URL="http://127.0.0.1:8088"
+    BASE_URL="http://127.0.0.1:$TEST_HTTP_PORT"
     docker compose -p "$PROJECT_NAME" -f tests/compose.yaml exec -T web php /var/www/html/Back/tools/migrar.php
+    docker compose -p "$PROJECT_NAME" -f tests/compose.yaml exec -T web php /var/www/html/tests/prepare_security_tests.php
+    docker compose -p "$PROJECT_NAME" -f tests/compose.yaml exec -T web php /var/www/html/tests/security_db_test.php
+    SECURITY_TESTS=1
 fi
 
 listo=0
@@ -61,5 +68,9 @@ comprobar_estado "/api/config/cors.php" 403
 comprobar_estado "/api/sql/bbd.sql" 403
 comprobar_estado "/api/tools/hash_admin_passwords.php" 403
 comprobar_estado "/vehiculos.php?marca=1%20OR%201%3D1&buscar=%27%20OR%201%3D1--" 200
+
+if [[ "$SECURITY_TESTS" == "1" ]]; then
+    bash tests/security_http_test.sh "$BASE_URL"
+fi
 
 echo "Pruebas HTTP correctas en $BASE_URL."

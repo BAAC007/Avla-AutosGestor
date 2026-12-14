@@ -1,10 +1,16 @@
 <?php
-session_start();
+require_once dirname(__DIR__) . '/Back/inc/session.php';
+require_once __DIR__ . '/inc/cabeceras.php';
+$cspNonce = aplicar_cabeceras_publicas();
 require_once dirname(__DIR__) . '/Back/db.php';
 require_once dirname(__DIR__) . '/Back/inc/csrf.php';
 require_once dirname(__DIR__) . '/Back/inc/contrasenas.php';
+require_once dirname(__DIR__) . '/Back/inc/validaciones.php';
+require_once dirname(__DIR__) . '/Back/inc/cliente_tokens.php';
+require_once dirname(__DIR__) . '/Back/inc/correo.php';
 $mensaje = '';
 $error = '';
+$registroId = 0;
 
 // Validar que $conexion exista
 if (!isset($conexion) || !$conexion) {
@@ -18,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $apellidos = trim($_POST['apellidos'] ?? '');
     $usuario = trim($_POST['usuario'] ?? '');
     $dni_nie = trim($_POST['dni_nie'] ?? '');
-    $email_real = trim($_POST['email_real'] ?? '');
+    $email_real = strtolower(trim($_POST['email_real'] ?? ''));
     $telefono = trim($_POST['telefono'] ?? '');
     $clave = $_POST['clave'] ?? '';
     $clave_confirm = $_POST['clave_confirm'] ?? '';
@@ -30,14 +36,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Todos los campos marcados con * son obligatorios";
     } elseif ($clave !== $clave_confirm) {
         $error = "Las contraseñas no coinciden";
-    } elseif (strlen($clave) < 8) {
-        $error = "La contraseña debe tener al menos 8 caracteres";
     } elseif (strlen($usuario) < 4) {
         $error = "El nombre de usuario debe tener al menos 4 caracteres";
     } elseif (!preg_match('/^[a-zA-Z0-9_]+$/', $usuario)) {
         $error = "El usuario solo puede contener letras, números y guión bajo";
+    } elseif (!dni_nie_valido($dni_nie)) {
+        $error = "El DNI/NIE no es válido";
     } elseif (!filter_var($email_real, FILTER_VALIDATE_EMAIL)) {
         $error = "Por favor ingresa un email válido";
+    } elseif (!telefono_valido($telefono)) {
+        $error = "El teléfono no es válido";
+    } elseif (!contrasena_es_segura($clave)) {
+        $error = "Usa al menos 8 caracteres, combinando 3 tipos de caracteres y evitando contraseñas comunes";
     } else {
         // ✅ Iniciar transacción con MySQLi
         $conexion->begin_transaction();
@@ -50,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $resultado = $stmt->get_result();
 
             if ($resultado->fetch_assoc()) {
-                $error = "Este nombre de usuario ya está en uso. Elige otro.";
+                $error = "No se pudo completar el registro con los datos proporcionados.";
                 $conexion->rollback();
                 $stmt->close();
             } else {
@@ -63,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $resultado = $stmt->get_result();
 
                 if ($resultado->fetch_assoc()) {
-                    $error = "Este DNI/NIE ya está registrado";
+                    $error = "No se pudo completar el registro con los datos proporcionados.";
                     $conexion->rollback();
                     $stmt->close();
                 } else {
@@ -76,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $resultado = $stmt->get_result();
 
                     if ($resultado->fetch_assoc()) {
-                        $error = "Este email ya está registrado";
+                        $error = "No se pudo completar el registro con los datos proporcionados.";
                         $conexion->rollback();
                         $stmt->close();
                     } else {
@@ -98,8 +108,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $stmt->bind_param("ssssss", $nombre_completo, $usuario, $contrasena_hash, $dni_nie, $email_real, $telefono);
 
                         if ($stmt->execute()) {
+                            $registroId = (int)$conexion->insert_id;
                             $conexion->commit();
-                            $mensaje = "¡Registro exitoso! Ya puedes iniciar sesión";
+                            $mensaje = "Cuenta creada. Revisa tu correo para verificarla antes de iniciar sesión.";
 
                             // Limpiar campos después del registro exitoso
                             $nombre = $apellidos = $usuario = $dni_nie = $email_real = $telefono = '';
@@ -117,6 +128,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = "Error al registrar. Intente nuevamente.";
             error_log("Registro error (Exception): " . $e->getMessage());
         }
+    }
+}
+
+if ($registroId > 0) {
+    try {
+        $token = crear_token_cliente($conexion, $registroId, 'verificacion_email', 86400);
+        $enlace = url_aplicacion('/verificar_email.php?token=' . rawurlencode($token));
+        enviar_correo_cliente(
+            $email_real,
+            'Verifica tu correo - AVLA Autosgestor',
+            'Para activar tu cuenta, confirma que esta dirección de correo es tuya.',
+            $enlace
+        );
+    } catch (Throwable $e) {
+        error_log('Envío de verificación de registro: ' . $e->getMessage());
+        $mensaje = '';
+        $error = 'La cuenta se creó, pero no pudimos enviar el correo. Puedes solicitar otro enlace desde la opción de reenvío.';
     }
 }
 ?>
@@ -171,15 +199,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <div id="input">
                 <input type="tel" name="telefono" placeholder="Teléfono *" required
-                    value="<?php echo htmlspecialchars($telefono ?? ''); ?>" pattern="[0-9]{9}" title="Introduce 9 digitos" maxlength="9">
-                <small class="form-note"> Ejemplo 623258947</small>
+                    value="<?php echo htmlspecialchars($telefono ?? ''); ?>" pattern="[+0-9(). -]{8,20}" title="Introduce un teléfono válido" maxlength="20">
+                <small class="form-note"> Ejemplo +34 623 258 947</small>
             </div>
             <div id="input">
-                <input type="password" name="clave" placeholder="Contraseña *" required minlength="8">
-                <small class="form-note"> Mínimo 8 caracteres</small>
+                <input type="password" name="clave" placeholder="Contraseña *" required minlength="8" maxlength="72">
+                    <small class="form-note"> Mínimo 8 caracteres; combina mayúsculas, minúsculas, números o símbolos</small>
             </div>
             <div id="input">
-                <input type="password" name="clave_confirm" placeholder="Confirmar contraseña *" required minlength="8">
+                    <input type="password" name="clave_confirm" placeholder="Confirmar contraseña *" required minlength="8" maxlength="72">
             </div>
             <div class="button">
                 <button type="submit">Crear Cuenta</button>
@@ -187,9 +215,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <a href="login.php" class="login-link">¿Ya tienes cuenta? Inicia sesión</a>
+        <a href="reenviar_verificacion.php" class="login-link">¿No recibiste el correo de verificación?</a>
     </div>
 
-    <script>
+    <script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES, 'UTF-8') ?>">
         // Validación mejorada de contraseñas y usuario
         document.querySelector('form').addEventListener('submit', function(e) {
             const clave = document.querySelector('[name="clave"]').value;
@@ -204,9 +233,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 return false;
             }
 
-            if (clave.length < 8) {
+            if (clave.length < 8 || clave.length > 72) {
                 e.preventDefault();
-                alert('❌ La contraseña debe tener al menos 8 caracteres');
+                alert('❌ La contraseña debe tener entre 8 y 72 caracteres');
                 return false;
             }
 
